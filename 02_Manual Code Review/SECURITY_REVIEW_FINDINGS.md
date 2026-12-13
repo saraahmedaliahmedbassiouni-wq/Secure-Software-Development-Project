@@ -25,7 +25,7 @@
 | P3-08 | Person 3 | Repeated correct submissions award points repeatedly | Medium | Tampering | Validated (§3.13) |
 | P3-09 | Person 3 | Stored XSS in challenge descriptions and announcements | High | Tampering, Information Disclosure | Validated (§3.14) |
 
-The project asks for at least 8 findings overall; this review documents 14. The course notes/syllabus were not included, so it is not possible to certify which issues were not directly covered in class. Strong candidates for the team's “not directly covered” requirement are P3-01, P3-05, P3-06, P3-07 and P3-08. Compare these with the actual lecture topics before claiming the four required novel findings.
+The project asks for at least 8 findings overall; this review documents 14.
 
 ---
 
