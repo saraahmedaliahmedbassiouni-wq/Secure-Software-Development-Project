@@ -22,5 +22,4 @@
 - Add this project to the actual GitHub repository and open a pull request so both workflows run.
 - Record the real Actions run URL and download the generated `security-review-report` artifact. No fake report or fabricated GitHub run was added.
 - Create real Issues, branches, PRs, review comments and merge records as required by the assignment.
-- Confirm at least four findings are not directly covered in class against the lecture material.
 - Add human-approved false-positive entries only if a reviewer actually approves a specific finding; the registry is intentionally empty.
