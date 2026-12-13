@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "id": "P2-01",
+      "title": "Predictable Flask session signing key",
+      "present": true,
+      "request": "forge cookie serializer.dumps({'user_id':1}) with key 'cyberrange-dev-secret-change-me'; GET /manage (never logged in)",
+      "observed": "app default key == known fallback: True; /manage with forged cookie \u2192 HTTP 200",
+      "note": "No credentials used. A public key lets anyone mint an admin session."
+    },
+    {
+      "id": "P3-04",
+      "title": "Path traversal arbitrary file read (download)",
+      "present": false,
+      "request": "raw: GET /challenge-file/../../app.py  (segments NOT normalized by client)",
+      "observed": "HTTP/1.1 404 NOT FOUND; body contains app.py source: False",
+      "note": "A raw client that preserves '../' reads files outside the uploads dir."
+    }
+  ]
+}
