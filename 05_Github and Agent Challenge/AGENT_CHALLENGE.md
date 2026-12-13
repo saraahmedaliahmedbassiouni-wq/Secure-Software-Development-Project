@@ -50,10 +50,44 @@ the reviewer confirms), human review status and validation status.
 
 ## Results
 
-**Pending real GitHub run — do not mark complete until a PR workflow has run.** From the first GitHub Actions run on a pull request, record: the run link, the scanner status
-table, the number of changed files, the findings, the false positives approved (with approver), and the
-artifact name. Do not record a result that was not produced by a run.
+First real run of the agent on a pull request.
 
+- Pull request: #7 (`feat/person-6-security-review-agent` into `main`)
+- Workflow run: https://github.com/saraahmedaliahmedbassiouni-wq/Secure-Software-Development-Project/actions/runs/49157332936 (result: success)
+- Head commit reviewed: `5fad698`
+- Changed files: 16 (10 not scanned: workflow, Markdown, JSON and text files)
+- Raw scanner results: 6, all on changed lines (0 excluded)
+- Artifact: `security-review-report` (`security-review.md` and `security-review.json`)
+
+### Scanner status
+
+| Scanner | Status | Detail |
+|---|---|---|
+| Bandit | ran | 6 raw results |
+| Semgrep | ran | 0 raw results |
+| pip-audit | skipped | no changed requirements file |
+
+### Findings
+
+The 6 raw Bandit results were merged into 5 findings (B607 and B603 on the same line became SR-002). All are low severity.
+
+| ID | Location | Rule | Agent STRIDE mapping | Human review |
+|---|---|---|---|---|
+| SR-001 | `security_agent/cli.py:11` | B404 import of `subprocess` | Unclassified | pending |
+| SR-002 | `security_agent/cli.py:40` | B607, B603 `subprocess.run` with `git` | Tampering, Information Disclosure | pending |
+| SR-003 | `security_agent/scanners.py:9` | B404 import of `subprocess` | Unclassified | pending |
+| SR-004 | `security_agent/scanners.py:30` | B603 `subprocess.run` | Unclassified | pending |
+| SR-005 | `security_agent/stride.py:49` | B105 possible hard-coded password | Spoofing, Information Disclosure | pending |
+
+### Approved false positives
+
+None recorded yet. `security_agent/false_positives.json` is empty. A team member must review each finding and either fix it or add it to the registry with `approved_by` and a reason.
+
+### Observations
+
+- SR-005 matched a remediation help sentence that contains the word "secret", not a credential.
+- SR-002 was mapped to path-related STRIDE categories because of the rule name, although the call runs `git diff` with a fixed argument list.
+- Three findings are `Unclassified`, which shows the limit of the fixed STRIDE table described above.
 
 ## Repository layout correction
 
