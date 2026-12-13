@@ -122,7 +122,6 @@ The authoritative workflow is at the repository root: `.github/workflows/tests.y
 
 ## E. Remaining team/manual work
 
-- Confirm which findings count as “not directly covered in class” against the actual lecture material; do not claim the four-out-of-class requirement is complete until the team has checked the lecture notes.
 - Run the corrected root-level GitHub Actions workflow on a real pull request and save the run URL plus the uploaded Markdown/JSON agent report. This ZIP cannot contain a genuine run result because it has no Git history or GitHub execution record.
 - Create the actual GitHub Issues, Pull Requests, review comments and merges in the team's repository. A branch/PR plan is included as `GIT_BRANCH_PLAN.md`, but it is a plan, not proof that those actions occurred.
 - Before any local patched-app demo, use a fresh test database and a strong local `SECRET_KEY`; do not reuse a development database containing demo credentials or old submission data.
