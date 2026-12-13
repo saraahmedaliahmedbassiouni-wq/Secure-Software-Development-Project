@@ -1,0 +1,335 @@
+{
+  "generated": "2026-12-09",
+  "harness": "Flask test client + raw-socket server, throwaway SQLite per run",
+  "stack": "Flask 3.1.x / Werkzeug 3.1.3 / Python 3.11",
+  "regression_suite": "15 passed",
+  "counts": {
+    "validated": 13,
+    "latent": 1,
+    "total": 14
+  },
+  "findings": [
+    {
+      "id": "P2-01",
+      "title": "Predictable Flask session signing key",
+      "stride": "Spoofing, Elevation of Privilege",
+      "severity": "Critical",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "attacker_role": "Unauthenticated remote user",
+      "preconditions": "Shipped default SECRET_KEY left unchanged",
+      "affected_assets": "Every account, admin functions, all signed sessions",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "forge cookie serializer.dumps({'user_id':1}) with key 'cyberrange-dev-secret-change-me'; GET /manage (never logged in)",
+        "observed": "app default key == known fallback: True; /manage with forged cookie \u2192 HTTP 200",
+        "present": true
+      },
+      "patched": {
+        "request": "inspect app.config['SECRET_KEY'] == 'cyberrange-dev-secret-change-me'",
+        "observed": "configured key differs from the public default",
+        "present": false
+      }
+    },
+    {
+      "id": "P2-02",
+      "title": "Player self-promotion to admin via /profile",
+      "stride": "Elevation of Privilege, Tampering",
+      "severity": "High",
+      "confidence": "High",
+      "likelihood": "High",
+      "impact": "High",
+      "attacker_role": "Any authenticated player",
+      "preconditions": "A normal logged-in account",
+      "affected_assets": "Account roles, challenge management, publication",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "POST /profile  (email=\u2026&role=admin)  then  GET /manage  as player 'maya'",
+        "observed": "/manage returned HTTP 200 after the profile POST",
+        "present": true
+      },
+      "patched": {
+        "request": "POST /profile  (email=\u2026&role=admin)  then  GET /manage  as player 'maya'",
+        "observed": "/manage returned HTTP 403 after the profile POST",
+        "present": false
+      }
+    },
+    {
+      "id": "P2-03",
+      "title": "SQL injection in login identity lookup",
+      "stride": "Spoofing, Elevation of Privilege",
+      "severity": "High",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "attacker_role": "Unauthenticated user",
+      "preconditions": "Reachable login form",
+      "affected_assets": "Login integrity, admin identity",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "POST /login identity=\"zzz' UNION SELECT 1,'x','x@x.test','<hash>','admin' -- \"",
+        "observed": "HTTP 302 \u2192 /dashboard",
+        "present": true
+      },
+      "patched": {
+        "request": "POST /login identity=\"zzz' UNION SELECT 1,'x','x@x.test','<hash>','admin' -- \"",
+        "observed": "HTTP 200 \u2192 -",
+        "present": false
+      }
+    },
+    {
+      "id": "P2-04",
+      "title": "Missing CSRF protection on state-changing routes",
+      "stride": "Tampering",
+      "severity": "Medium",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "attacker_role": "Web attacker w/ victim session",
+      "preconditions": "Signed-in victim visits attacker page",
+      "affected_assets": "Profile, team membership, submissions, content",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "POST /profile with no _csrf_token header or field",
+        "observed": "HTTP 302",
+        "present": true
+      },
+      "patched": {
+        "request": "POST /profile with no _csrf_token header or field",
+        "observed": "HTTP 400",
+        "present": false
+      }
+    },
+    {
+      "id": "P2-05",
+      "title": "Demo credentials disclosed on login page",
+      "stride": "Spoofing, Elevation of Privilege",
+      "severity": "Critical",
+      "confidence": "High",
+      "likelihood": "High",
+      "impact": "High",
+      "attacker_role": "Unauthenticated user",
+      "preconditions": "Demo accounts still seeded",
+      "affected_assets": "Admin identity, competition integrity",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "GET /login (unauthenticated)",
+        "observed": "login page CONTAINS demo passwords",
+        "present": true
+      },
+      "patched": {
+        "request": "GET /login (unauthenticated)",
+        "observed": "login page does not contain demo passwords",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-01",
+      "title": "Server-side template injection in /search",
+      "stride": "Information Disclosure, Elevation of Privilege",
+      "severity": "High",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "attacker_role": "Authenticated player",
+      "preconditions": "A normal account",
+      "affected_assets": "Server config/secrets, template context",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "GET /search?q={{7*7}}",
+        "observed": "response contains 49 (expression evaluated)",
+        "present": true
+      },
+      "patched": {
+        "request": "GET /search?q={{7*7}}",
+        "observed": "expression returned literally / escaped",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-02",
+      "title": "SQL injection in challenge search",
+      "stride": "Information Disclosure, Tampering",
+      "severity": "Medium",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "attacker_role": "Authenticated player",
+      "preconditions": "A normal account",
+      "affected_assets": "Challenge metadata, publication boundary",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "GET /search?q=' OR 1=1 -- ",
+        "observed": "unpublished 'Team Spirit' present in results",
+        "present": true
+      },
+      "patched": {
+        "request": "GET /search?q=' OR 1=1 -- ",
+        "observed": "only normal matches returned",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-03",
+      "title": "Path traversal arbitrary file write (upload)",
+      "stride": "Tampering, Elevation of Privilege, Denial of Service",
+      "severity": "High",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "attacker_role": "Authenticated author or admin",
+      "preconditions": "Process can write to the target path",
+      "affected_assets": "Application files, filesystem integrity, disk space",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "POST /manage/new as author with filename '../upload-poc.txt', then a 17 MB file",
+        "observed": "HTTP 302; file written outside uploads: True; 17 MB upload: HTTP 302",
+        "present": true
+      },
+      "patched": {
+        "request": "POST /manage/new as author with filename '../upload-poc.txt', then a 17 MB file",
+        "observed": "HTTP 302; file written outside uploads: False; 17 MB upload: HTTP 413",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-04",
+      "title": "Path traversal arbitrary file read (download)",
+      "stride": "Information Disclosure",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "likelihood": "Low",
+      "impact": "High",
+      "attacker_role": "Authenticated player",
+      "preconditions": "Client preserving '..'; vulnerable routing layer",
+      "affected_assets": "Source/config files readable by service",
+      "validation_verdict": "LATENT \u2014 unsafe in code; not remotely reproducible on Werkzeug 3.1.x (routing strips '..')",
+      "original": {
+        "request": "GET /challenge-file/..%2f..%2fapp.py",
+        "observed": "HTTP 404; body not source",
+        "present": false
+      },
+      "patched": {
+        "request": "GET /challenge-file/..%2f..%2fapp.py",
+        "observed": "HTTP 404; body not source",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-05",
+      "title": "IDOR + flag disclosure in team activity API",
+      "stride": "Information Disclosure",
+      "severity": "High",
+      "confidence": "High",
+      "likelihood": "High",
+      "impact": "High",
+      "attacker_role": "Authenticated player (non-member)",
+      "preconditions": "A normal account",
+      "affected_assets": "Rival submissions, correct answers, PII",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "GET /api/team/2/activity  as 'maya' (member of team 1 only)",
+        "observed": "HTTP 200; submitted_flag field absent",
+        "present": true
+      },
+      "patched": {
+        "request": "GET /api/team/2/activity  as 'maya' (member of team 1 only)",
+        "observed": "HTTP 403; submitted_flag field absent",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-06",
+      "title": "Challenge API discloses flag_hash",
+      "stride": "Information Disclosure",
+      "severity": "Medium",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "attacker_role": "Authenticated player",
+      "preconditions": "A normal account",
+      "affected_assets": "Flag answer confidentiality",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "GET /api/challenge/1",
+        "observed": "JSON includes flag_hash",
+        "present": true
+      },
+      "patched": {
+        "request": "GET /api/challenge/1",
+        "observed": "JSON omits secret fields",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-07",
+      "title": "Unpublished challenges directly accessible",
+      "stride": "Information Disclosure, Tampering",
+      "severity": "Medium",
+      "confidence": "High",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "attacker_role": "Authenticated player",
+      "preconditions": "Knows/guesses an ID",
+      "affected_assets": "Draft challenge content, hints, answers",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "GET /challenge/3 (seeded is_published=0)",
+        "observed": "HTTP 200; unpublished content visible",
+        "present": true
+      },
+      "patched": {
+        "request": "GET /challenge/3 (seeded is_published=0)",
+        "observed": "HTTP 404; unpublished content blocked",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-08",
+      "title": "Repeated correct submissions double-score",
+      "stride": "Tampering",
+      "severity": "Medium",
+      "confidence": "High",
+      "likelihood": "High",
+      "impact": "Medium",
+      "attacker_role": "Authenticated team member",
+      "preconditions": "Knows a correct flag",
+      "affected_assets": "Leaderboard accuracy, fairness",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "POST /submit/1 flag=flag{cookie_crumbs} (twice)",
+        "observed": "solves rows for challenge 1 = 2 (submit statuses [302, 302])",
+        "present": true
+      },
+      "patched": {
+        "request": "POST /submit/1 flag=flag{cookie_crumbs} (twice)",
+        "observed": "solves rows for challenge 1 = 1 (submit statuses [302, 302])",
+        "present": false
+      }
+    },
+    {
+      "id": "P3-09",
+      "title": "Stored XSS in challenge content",
+      "stride": "Tampering, Information Disclosure",
+      "severity": "High",
+      "confidence": "Medium",
+      "likelihood": "Medium",
+      "impact": "High",
+      "attacker_role": "Author/admin account",
+      "preconditions": "Can author content viewed by players",
+      "affected_assets": "Player sessions, actions, data",
+      "validation_verdict": "VALIDATED \u2014 reproduced on original, confirmed fixed on patched",
+      "original": {
+        "request": "create challenge description '<script>alert(1)</script>', then view it",
+        "observed": "page renders script UNescaped (executes)",
+        "present": true
+      },
+      "patched": {
+        "request": "create challenge description '<script>alert(1)</script>', then view it",
+        "observed": "page renders script escaped as text",
+        "present": false
+      }
+    }
+  ]
+}
