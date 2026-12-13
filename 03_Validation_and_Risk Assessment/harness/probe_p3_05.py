@@ -1,0 +1,16 @@
+import importlib.util, json, os, sys, tempfile
+ORIG=os.path.abspath(sys.argv[1])
+os.environ["SECRET_KEY"]="probe-secret-0123456789-abcdefghijklmnop"
+tmp=tempfile.mkdtemp(); os.makedirs(os.path.join(tmp,"uploads"),exist_ok=True)
+spec=importlib.util.spec_from_file_location("a",os.path.join(ORIG,"app.py"))
+m=importlib.util.module_from_spec(spec); sys.modules["a"]=m; spec.loader.exec_module(m)
+m.app.config.update(TESTING=True,DATABASE=os.path.join(tmp,"db.sqlite"),UPLOAD_FOLDER=os.path.join(tmp,"uploads"))
+with m.app.app_context(): m.setup()
+c=m.app.test_client(); c.post("/login",data={"identity":"omar","password":"OmarPass!2026"})
+c.post("/submit/1",data={"flag":"flag{omar-secret-guess}"})
+c2=m.app.test_client(); c2.post("/login",data={"identity":"maya","password":"MayaPass!2026"})
+r=c2.get("/api/team/2/activity")
+data=r.get_json()
+print("HTTP",r.status_code)
+print(json.dumps(data,indent=2))
+print("cross-team submitted_flag leaked:", any("omar-secret-guess" in json.dumps(row) for row in data))

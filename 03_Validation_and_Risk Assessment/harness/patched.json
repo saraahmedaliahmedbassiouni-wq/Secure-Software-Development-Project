@@ -1,0 +1,132 @@
+{
+  "mode": "patched",
+  "target": "patched_build",
+  "results": [
+    {
+      "present": false,
+      "request": "inspect app.config['SECRET_KEY'] == 'cyberrange-dev-secret-change-me'",
+      "observed": "configured key differs from the public default",
+      "note": "Harness overrides SECRET_KEY; the original build is validated by probe_p2_01_p3_04.py.",
+      "id": "P2-01",
+      "title": "Predictable Flask session signing key",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "POST /profile  (email=\u2026&role=admin)  then  GET /manage  as player 'maya'",
+      "observed": "/manage returned HTTP 403 after the profile POST",
+      "note": "200 = player reached admin/author-only management page (privilege gained).",
+      "id": "P2-02",
+      "title": "Player self-promotion to admin via /profile",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "POST /login identity=\"zzz' UNION SELECT 1,'x','x@x.test','<hash>','admin' -- \"",
+      "observed": "HTTP 200 \u2192 -",
+      "note": "302\u2192/dashboard with an attacker-chosen UNION row = authentication bypass via SQLi.",
+      "id": "P2-03",
+      "title": "SQL injection in login identity lookup",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "POST /profile with no _csrf_token header or field",
+      "observed": "HTTP 400",
+      "note": "Accepted (302/200) = no anti-CSRF token enforced. 400 = rejected (fixed).",
+      "id": "P2-04",
+      "title": "Missing CSRF protection on state-changing routes",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /login (unauthenticated)",
+      "observed": "login page does not contain demo passwords",
+      "note": "Password string printed on the public login page.",
+      "id": "P2-05",
+      "title": "Demo credentials disclosed on login page",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /search?q={{7*7}}",
+      "observed": "expression returned literally / escaped",
+      "note": "Server-side evaluation of user input = SSTI. Harmless math proof only.",
+      "id": "P3-01",
+      "title": "Server-side template injection in /search",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /search?q=' OR 1=1 -- ",
+      "observed": "only normal matches returned",
+      "note": "Tautology returns rows the search term should not match, incl. unpublished.",
+      "id": "P3-02",
+      "title": "SQL injection in challenge search",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "POST /manage/new as author with filename '../upload-poc.txt', then a 17 MB file",
+      "observed": "HTTP 302; file written outside uploads: False; 17 MB upload: HTTP 413",
+      "note": "A file outside the upload directory proves the traversal. 413 = size limit enforced.",
+      "id": "P3-03",
+      "title": "Path traversal arbitrary file write (upload)",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /challenge-file/..%2f..%2fapp.py",
+      "observed": "HTTP 404; body not source",
+      "note": "Returning app.py through the download route = arbitrary file read (read-only proof).",
+      "id": "P3-04",
+      "title": "Path traversal arbitrary file read (download)",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /api/team/2/activity  as 'maya' (member of team 1 only)",
+      "observed": "HTTP 403; submitted_flag field absent",
+      "note": "200 for a non-member = IDOR. submitted_flag present = answer disclosure.",
+      "id": "P3-05",
+      "title": "IDOR + flag disclosure in team activity API",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /api/challenge/1",
+      "observed": "JSON omits secret fields",
+      "note": "flag_hash in a player-facing API = offline-guessable answer target.",
+      "id": "P3-06",
+      "title": "Challenge API discloses flag_hash",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "GET /challenge/3 (seeded is_published=0)",
+      "observed": "HTTP 404; unpublished content blocked",
+      "note": "Direct access to a draft challenge by ID.",
+      "id": "P3-07",
+      "title": "Unpublished challenges directly accessible",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "POST /submit/1 flag=flag{cookie_crumbs} (twice)",
+      "observed": "solves rows for challenge 1 = 1 (submit statuses [302, 302])",
+      "note": ">1 solve row = points awarded more than once for one challenge.",
+      "id": "P3-08",
+      "title": "Repeated correct submissions double-score",
+      "error": null
+    },
+    {
+      "present": false,
+      "request": "create challenge description '<script>alert(1)</script>', then view it",
+      "observed": "page renders script escaped as text",
+      "note": "Unescaped <script> in a player-viewed page = stored XSS.",
+      "id": "P3-09",
+      "title": "Stored XSS in challenge content",
+      "error": null
+    }
+  ]
+}
