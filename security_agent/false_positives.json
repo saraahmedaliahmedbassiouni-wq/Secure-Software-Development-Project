@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "path": "security_agent/cli.py",
+    "rule": "B404",
+    "line": 6,
+    "approved_by": "Sara Ahmed",
+    "reason": "Import only. The subprocess call in this file is reviewed separately (B603/B607 on line 34)."
+  },
+  {
+    "path": "security_agent/cli.py",
+    "rule": "B603",
+    "line": 34,
+    "approved_by": "Sara Ahmed",
+    "reason": "Runs git diff with a fixed argument list and shell=False. The base and head refs come from the workflow, not from user input."
+  },
+  {
+    "path": "security_agent/cli.py",
+    "rule": "B607",
+    "line": 34,
+    "approved_by": "Sara Ahmed",
+    "reason": "Calls git by name on the GitHub Actions runner, where git is provided by the runner image. No user-controlled executable path."
+  },
+  {
+    "path": "security_agent/scanners.py",
+    "rule": "B404",
+    "line": 4,
+    "approved_by": "Sara Ahmed",
+    "reason": "Import only. The subprocess call in this file is reviewed separately (B603 on line 25)."
+  },
+  {
+    "path": "security_agent/scanners.py",
+    "rule": "B603",
+    "line": 25,
+    "approved_by": "Sara Ahmed",
+    "reason": "Runs bandit, semgrep and pip-audit with command lists built in this module, with shell=False and a timeout. No untrusted input reaches the command."
+  },
+  {
+    "path": "security_agent/stride.py",
+    "rule": "B105",
+    "line": 49,
+    "approved_by": "Sara Ahmed",
+    "reason": "The flagged string is a remediation help sentence that contains the word secret. It is not a credential."
+  }
+]
