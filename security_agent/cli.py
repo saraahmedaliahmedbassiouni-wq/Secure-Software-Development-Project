@@ -217,7 +217,7 @@ def to_markdown(report):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="security_agent", description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(prog="security_agent", description="Review only the lines changed between a base and head commit.")
     parser.add_argument("--base", required=True, help="base commit or branch, e.g. origin/main")
     parser.add_argument("--head", default="HEAD", help="head commit of the PR")
     parser.add_argument("--out", default="security_reports", help="output folder")

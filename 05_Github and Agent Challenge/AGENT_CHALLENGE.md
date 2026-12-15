@@ -73,15 +73,25 @@ The 6 raw Bandit results were merged into 5 findings (B607 and B603 on the same 
 
 | ID | Location | Rule | Agent STRIDE mapping | Human review |
 |---|---|---|---|---|
-| SR-001 | `security_agent/cli.py:11` | B404 import of `subprocess` | Unclassified | pending |
-| SR-002 | `security_agent/cli.py:40` | B607, B603 `subprocess.run` with `git` | Tampering, Information Disclosure | pending |
-| SR-003 | `security_agent/scanners.py:9` | B404 import of `subprocess` | Unclassified | pending |
-| SR-004 | `security_agent/scanners.py:30` | B603 `subprocess.run` | Unclassified | pending |
-| SR-005 | `security_agent/stride.py:49` | B105 possible hard-coded password | Spoofing, Information Disclosure | pending |
+| SR-001 | `security_agent/cli.py:11` | B404 import of `subprocess` | Unclassified | false positive, approved by Sara Ahmed |
+| SR-002 | `security_agent/cli.py:40` | B607, B603 `subprocess.run` with `git` | Tampering, Information Disclosure | false positive, approved by Sara Ahmed |
+| SR-003 | `security_agent/scanners.py:9` | B404 import of `subprocess` | Unclassified | false positive, approved by Sara Ahmed |
+| SR-004 | `security_agent/scanners.py:30` | B603 `subprocess.run` | Unclassified | false positive, approved by Sara Ahmed |
+| SR-005 | `security_agent/stride.py:49` | B105 possible hard-coded password | Spoofing, Information Disclosure | false positive, approved by Sara Ahmed |
 
 ### Approved false positives
 
-None recorded yet. `security_agent/false_positives.json` is empty. A team member must review each finding and either fix it or add it to the registry with `approved_by` and a reason.
+All five findings were reviewed by Sara Ahmed and recorded in `security_agent/false_positives.json`. Each entry is scoped to one file, one rule and one line, so it cannot hide any other finding.
+
+| Finding | File:line (current `main`) | Rule | Reason |
+|---|---|---|---|
+| SR-001 | `security_agent/cli.py:6` | B404 | Import only; the call is covered by SR-002. |
+| SR-002 | `security_agent/cli.py:34` | B603, B607 | `git diff` with a fixed argument list, `shell=False`; refs come from the workflow; `git` is provided by the runner. |
+| SR-003 | `security_agent/scanners.py:4` | B404 | Import only; the call is covered by SR-004. |
+| SR-004 | `security_agent/scanners.py:25` | B603 | Scanner commands built in the module, `shell=False`, with a timeout; no untrusted input. |
+| SR-005 | `security_agent/stride.py:49` | B105 | A remediation help sentence containing the word "secret", not a credential. |
+
+Line numbers differ from the first run because comments were later removed from `cli.py` and `scanners.py`; the flagged code is unchanged.
 
 ### Observations
 
