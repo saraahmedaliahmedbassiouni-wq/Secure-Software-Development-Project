@@ -1,8 +1,3 @@
-"""Review only the lines changed between a base and head commit.
-
-Usage (from the repository root):
-    python -m security_agent --base origin/main --head HEAD --out security_reports
-"""
 import argparse
 import datetime
 import json
@@ -19,7 +14,6 @@ RANK = {"low": 1, "medium": 2, "high": 3}
 
 
 def parse_unified_diff(text):
-    """Return {repo-relative path: set of changed line numbers on the new side}."""
     changed, current = {}, None
     for line in text.splitlines():
         if line.startswith("+++ "):
@@ -47,12 +41,6 @@ def git_changed_lines(base, head):
 
 
 def load_approved_false_positives(path=FP_REGISTRY):
-    """Only entries a human approved AND scoped are honored.
-
-    An entry needs `approved_by` (a named person), `path`, `rule` and a written
-    `reason`. An optional `line` narrows the scope further. Anything less is ignored,
-    so a vague or unsigned entry can never hide a finding.
-    """
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as fh:
@@ -72,7 +60,6 @@ def snippet(path, line, radius=2):
 
 
 def source_line(path, line):
-    """The exact source line a scanner flagged ('' if the file cannot be read)."""
     try:
         with open(path, encoding="utf-8", errors="replace") as fh:
             lines = fh.read().splitlines()
@@ -86,13 +73,7 @@ ENV_LOOKUP = re.compile(r"os\.environ|os\.getenv|getenv\(|app\.config")
 
 
 def validate_in_context(finding, line_text=""):
-    """Look at the flagged line and decide whether it is likely a false positive.
-
-    Returns (status, reason). Status is `actionable` or `likely_false_positive`.
-    The reason always says what in the code led to the decision so a reviewer can
-    check it. Nothing here suppresses a finding: a likely false positive is still
-    listed, and only a human-approved registry entry can mark it as approved.
-    """
+    
     rule = str(finding.get("rule", "")).upper()
     path = str(finding.get("file", "")).replace("\\", "/")
     in_tests = path.startswith("tests/") or "/tests/" in path or os.path.basename(path).startswith("test_")
@@ -111,7 +92,6 @@ def validate_in_context(finding, line_text=""):
 
 
 def classify_with_reason(finding, approved, line_text=""):
-    """Return (status, reason, registry entry or None)."""
     for entry in approved:
         if entry.get("path") != finding["file"] or entry.get("rule") != finding["rule"]:
             continue
@@ -123,13 +103,11 @@ def classify_with_reason(finding, approved, line_text=""):
 
 
 def classify(finding, approved):
-    """Return (validation status, matching registry entry or None)."""
     status, _, entry = classify_with_reason(finding, approved, "")
     return status, entry
 
 
 def correlate(findings):
-    """Merge findings that point at the same file and line into one entry."""
     groups = {}
     for f in findings:
         g = groups.setdefault((f["file"], f["line"]), {
