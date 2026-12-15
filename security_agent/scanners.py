@@ -1,9 +1,4 @@
-"""Scanner adapters. Each returns (raw_findings, ScanStatus).
 
-A missing, failing or timed-out scanner never stops the review: it is recorded
-in the report's scanner status list and in "not scanned" so reviewers know
-what was not covered.
-"""
 import json
 import shutil
 import subprocess
@@ -15,7 +10,7 @@ TIMEOUT_SECONDS = 600
 @dataclass
 class ScanStatus:
     name: str
-    status: str  # ran | skipped | not_installed | error | timeout
+    status: str  
     detail: str = ""
 
     def to_dict(self):
